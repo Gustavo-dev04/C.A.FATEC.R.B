@@ -1,0 +1,12 @@
+{
+  "extensao": ".nc",
+  "casas_decimais": 2,
+  "inicio": ["G21", "G90", "G40"],
+  "fim": ["G40", "M05", "G0 X0 Y0", "M30"],
+  "tocha_liga": "M03",
+  "tocha_desliga": "M05",
+  "velocidade_corte": 3000,
+  "entrada_mm": 4,
+  "compensacao": "",
+  "comentario": "({})"
+}
