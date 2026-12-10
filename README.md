@@ -1,4 +1,50 @@
-# C.A.FATEC.R.B — PDF do CAMduct → Plasma
+# C.A.FATEC.R.B — Automação CAMduct → Plasma
+
+Dois módulos:
+
+1. **`pendrive_wifi/`**: pen drive Wi-Fi para a plasma (substitui o SanDisk Connect
+   descontinuado). Um Raspberry Pi Zero 2 W ligado na USB da máquina aparece como
+   pen drive; pelo celular ou PC os arquivos do CAMduct são enviados pela rede.
+2. **`plasma/`**: leitor do PDF de aninhamento do CAMduct (conferência de peças e medidas;
+   também gera G-code/DXF, se um dia for preciso).
+
+---
+
+## 1. Pen drive Wi-Fi (`pendrive_wifi/`)
+
+```
+CAMduct (PC) ──Wi-Fi──▶ Raspberry Pi Zero 2 W ──USB──▶ plasma (acha que é um pen drive)
+   ou celular            http://plasma.local
+```
+
+**Material:** Raspberry Pi Zero 2 W, cartão microSD de 8 GB ou mais, cabo micro-USB ↔ USB-A
+(dados, não só carga).
+
+**Instalação (uma vez):**
+1. Gravar o cartão com o *Raspberry Pi Imager*: Raspberry Pi OS Lite (64-bit). Nas opções,
+   configurar o Wi-Fi da fábrica, usuário/senha e ativar SSH.
+2. Copiar a pasta `pendrive_wifi/` para o Pi e rodar `sudo bash pendrive_wifi/instalar.sh`.
+3. `sudo reboot`, e ligar o cabo na porta **USB de dados** do Pi (a do meio, marcada "USB")
+   na USB da plasma.
+
+**Uso:**
+- **Celular/PC:** abrir `http://plasma.local`, escolher os arquivos, "Enviar para a plasma".
+- **PC, botão direito:** colocar um atalho de `enviar_para_plasma.bat` em `shell:sendto`;
+  depois é só clicar com o botão direito no arquivo → Enviar para → Plasma.
+- **Linha de comando:** `python enviar.py arquivo.nc --para http://plasma.local`
+
+A cada envio o Pi "tira e põe" o pen drive virtualmente, para a máquina reler o conteúdo.
+Para a máquina, o pen drive é **somente leitura** (ela não consegue corromper os arquivos).
+
+**Configuração** (`/etc/default/plasma-pendrive` no Pi):
+`PLASMA_8_3=1` usa nomes curtos (NOME8.EXT), que máquinas antigas costumam exigir;
+`PLASMA_FAT=16` ou `32` força o formato; `PLASMA_SENHA` protege a página com senha.
+
+**Testar no PC sem Raspberry:** `PLASMA_SIMULAR=1 PLASMA_BASE=./teste PLASMA_PORTA=8080 python -m pendrive_wifi.app`
+
+---
+
+## 2. Leitor do PDF do CAMduct (`plasma/`)
 
 Lê o PDF de aninhamento gerado pelo CAMduct (o relatório com `Job Name`, `Sheet #`,
 `Size` e as peças desenhadas), reconhece cada peça pelo rótulo (ex.: `4569-B`) e grava
