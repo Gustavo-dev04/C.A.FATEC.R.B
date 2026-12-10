@@ -40,6 +40,14 @@ Para a máquina, o pen drive é **somente leitura** (ela não consegue corromper
 `PLASMA_8_3=1` usa nomes curtos (NOME8.EXT), que máquinas antigas costumam exigir;
 `PLASMA_FAT=16` ou `32` força o formato; `PLASMA_SENHA` protege a página com senha.
 
+**Validar com a Jetson (antes de comprar o Pi):**
+1. Na Jetson: `sudo bash pendrive_wifi/instalar.sh`. Ele detecta a Jetson, desliga o modo USB
+   padrão do JetPack (`nv-l4t-usb-device-mode`) e sobe o serviço.
+2. Cabo **USB-C (Jetson) → USB-A (plasma)**. A Jetson continua ligada na fonte dela.
+3. Abrir `http://<nome-da-jetson>.local` ou o IP que o instalador mostrar.
+4. Se der problema: `sudo bash pendrive_wifi/diagnostico.sh` e mandar a saída.
+5. Para voltar a Jetson ao normal: `sudo bash pendrive_wifi/desinstalar.sh`.
+
 **Testar no PC sem Raspberry:** `PLASMA_SIMULAR=1 PLASMA_BASE=./teste PLASMA_PORTA=8080 python -m pendrive_wifi.app`
 
 ---

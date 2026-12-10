@@ -67,5 +67,12 @@ class PenDriveUSB:
     def conectar(self):
         if not self.simular:
             self._w("functions/mass_storage.usb0/lun.0/file", str(self.imagem))
-            self._w("UDC", self._udc_disponivel())
+            udc = self._udc_disponivel()
+            try:
+                self._w("UDC", udc)
+            except OSError as e:
+                ocupado = [g.name for g in self.raiz.parent.iterdir()
+                           if g != self.raiz and (g / "UDC").is_file() and (g / "UDC").read_text().strip() == udc]
+                raise RuntimeError(f"Porta USB {udc} ocupada por: {', '.join(ocupado) or 'outro gadget'} "
+                                   f"(na Jetson: sudo systemctl disable --now nv-l4t-usb-device-mode)") from e
         self.conectado = True
