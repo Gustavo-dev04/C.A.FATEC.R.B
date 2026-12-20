@@ -76,3 +76,32 @@ def test_cli_grava_arquivos(pdf_teste, tmp_path):
     assert "3347-4569_26_28_chapa7671.nc" in nomes
     assert "3347-4569_26_28_chapa7672.dxf" in nomes
     assert "3347-4569_26_28_chapa7672.svg" in nomes
+
+
+def test_json_ida_e_volta(pdf_teste, tmp_path):
+    from plasma.intercambio import carregar_json, salvar_json
+
+    original = ler_pdf(str(pdf_teste))[0]
+    salvar_json(original, tmp_path / "c.json")
+    volta = carregar_json(tmp_path / "c.json")[0]
+    assert [p.nome for p in volta.pecas] == [p.nome for p in original.pecas]
+    for a, b in zip(original.pecas, volta.pecas):
+        assert len(a.furos) == len(b.furos)
+        for ca, cb in zip([a.externo, *a.furos], [b.externo, *b.furos]):
+            assert len(ca.pontos) == len(cb.pontos)
+            assert all(abs(p[0] - q[0]) < 1e-3 and abs(p[1] - q[1]) < 1e-3 for p, q in zip(ca.pontos, cb.pontos))
+
+
+def test_cli_aceita_json(tmp_path):
+    import json
+    entrada = tmp_path / "scan.json"
+    entrada.write_text(json.dumps({
+        "formato": "fatec-chapa", "versao": "1.0", "origem": "scanparts", "unidade": "mm",
+        "job": "SCAN-1", "chapa": "1", "material": "Galvanised", "espessura": 0.6,
+        "largura": 2000, "altura": 1200,
+        "pecas": [{"nome": "FLANGE", "externo": [[10, 10], [310, 10], [310, 210], [10, 210]],
+                   "furos": [[[100, 100], [120, 100], [120, 120], [100, 120]]]}],
+    }))
+    assert main([str(entrada), "--saida", str(tmp_path / "out")]) == 0
+    nc = (tmp_path / "out" / "SCAN-1_chapa1.nc").read_text()
+    assert "(PECA FLANGE)" in nc and nc.count("M03") == 2

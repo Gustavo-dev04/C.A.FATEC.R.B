@@ -6,7 +6,9 @@ Dois módulos:
    descontinuado). Um Raspberry Pi Zero 2 W ligado na USB da máquina aparece como
    pen drive; pelo celular ou PC os arquivos do CAMduct são enviados pela rede.
 2. **`plasma/`**: leitor do PDF de aninhamento do CAMduct (conferência de peças e medidas;
-   também gera G-code/DXF, se um dia for preciso).
+   também gera G-code/DXF e aceita/exporta JSON `fatec-chapa`).
+
+Integração com outros projetos (ex.: scanparts): [`docs/INTEGRACAO_SCANPARTS.md`](docs/INTEGRACAO_SCANPARTS.md).
 
 ---
 
